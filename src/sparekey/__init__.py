@@ -1,3 +1,3 @@
 """SpareKey: screen, lighting and keys for the RK S98 keyboard."""
 
-__version__ = "0.5.2"
+__version__ = "0.5.3"
