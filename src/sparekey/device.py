@@ -1,5 +1,6 @@
 """Talking to the keyboard over Linux hidraw."""
 
+import errno
 import fcntl
 import glob
 import os
@@ -105,10 +106,16 @@ class Device:
         buf = bytearray(P.REPORT_LEN + 1)
         buf[0] = P.REPORT_ID
         buf[1:1 + len(pkt)] = pkt
-        try:
-            fcntl.ioctl(self.fd, _ioc(0x06, len(buf)), buf)
-        except OSError as e:
-            raise DeviceError("Write to the keyboard failed (%s). Was it unplugged?" % e.strerror)
+        # After sitting idle, the keyboard times out on the first write and accepts the identical write
+        # right after, so retry once on ETIMEDOUT before reporting a failure (issue #3).
+        for attempt in range(2):
+            try:
+                fcntl.ioctl(self.fd, _ioc(0x06, len(buf)), buf)
+                break
+            except OSError as e:
+                if e.errno == errno.ETIMEDOUT and attempt == 0:
+                    continue
+                raise DeviceError("Write to the keyboard failed (%s). Was it unplugged?" % e.strerror)
         if self.verbose:
             print("SET", bytes(buf[:16]).hex(" "))
 
