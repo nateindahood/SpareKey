@@ -182,7 +182,7 @@ def write_layer(d, table, layer, cfg=None):
 def cmd_info(a):
     devs = find_devices()
     if not devs:
-        print("No keyboard found (USB 258a:01af). USB selected in the screen's settings menu? Udev rule installed?")
+        print("No RK S98 found (USB 258a, see the supported IDs in spec/PROTOCOL.md). USB selected in the screen's settings menu? Udev rule installed?")
         return 1
     with Device(verbose=a.verbose) as d:
         prof = Profile(d.profile())

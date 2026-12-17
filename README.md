@@ -61,7 +61,7 @@ sudo apt install python3-gi gir1.2-gtk-3.0 python3-pil   # usually already there
 
 The udev rule only opens the keyboard's configuration interface, never the one that carries your
 typing. Then open **SpareKey** from the app menu. The keyboard must be connected by
-cable with USB selected in the screen's settings menu (USB `258a:01af`).
+cable with USB selected in the screen's settings menu. Recognized layouts: US, UK, German, French, Spanish, Japanese, Russian, Thai, Traditional Chinese (USB IDs in [spec/PROTOCOL.md](spec/PROTOCOL.md)).
 
 ```sh
 sparekey info                         # what's connected and how it's set up

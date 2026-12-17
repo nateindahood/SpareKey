@@ -32,7 +32,18 @@ public enum DeviceError: Error, LocalizedError {
 /// (SpareKeyKit.DeviceQueue does that for the app and the background service).
 public final class S98Device {
     public static let vendorID = 0x258A
-    public static let models: [Int: String] = [0x01AF: "RK S98"]
+    /// One PID per regional layout (same list as src/sparekey/device.py).
+    public static let models: [Int: String] = [
+        0x01AF: "RK S98 US",
+        0x01BF: "RK S98 UK",
+        0x0223: "RK S98 Thai",
+        0x0224: "RK S98 German",
+        0x022B: "RK S98 Spanish",
+        0x022F: "RK S98 Japanese",
+        0x0230: "RK S98 Russian",
+        0x023F: "RK S98 Traditional Chinese",
+        0x0241: "RK S98 French",
+    ]
     public static var packetGap: TimeInterval = 0.02   // the keyboard paces itself through its acks
 
     let device: IOHIDDevice

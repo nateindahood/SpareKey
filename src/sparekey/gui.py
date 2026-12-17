@@ -351,7 +351,7 @@ class Window(Gtk.ApplicationWindow):
     def refresh(self):
         def load():
             if not find_devices():
-                raise DeviceError("Keyboard not found. Plug in the USB cable, then choose USB in the keyboard screen's settings menu (USB 258a:01af)")
+                raise DeviceError("Keyboard not found. Plug in the USB cable, then choose USB in the keyboard screen's settings menu")
             with Device() as d:
                 return {"model": d.model, "info": d.info(), "profile": Profile(d.profile()),
                         "effects": LedEffects(d.led_effects()),
