@@ -14,7 +14,7 @@ firmware `0001`).
 
 | | |
 |---|---|
-| USB ID | `258a:01af` (wired). The 2.4 GHz dongle is `258a:0150` and isn't supported yet. |
+| USB ID | `258a:<pid>` (wired), one PID per regional layout: `01af` US, `01bf` UK, `0223` Thai, `0224` German, `022b` Spanish, `022f` Japanese, `0230` Russian, `023f` Traditional Chinese, `0241` French. The 2.4 GHz dongle is `258a:0150` and isn't supported yet. |
 | Interface | the HID interface whose report descriptor has report ID 9 (interface 1, vendor usage page `0xFF00`) |
 | Commands | **feature report 9**, 519 data bytes (520 with the report ID) |
 | Acks | **input report 9**, 7 data bytes: `0a 06 <status> ...` |
@@ -22,6 +22,11 @@ firmware `0001`).
 Linux: `HIDIOCSFEATURE`/`HIDIOCGFEATURE` on `/dev/hidrawN`, reads for acks.
 macOS: `IOHIDDeviceSetReport`/`GetReport` (`kIOHIDReportTypeFeature`, ID 9) and an
 input-report callback.
+
+**First write after idle.** On an S98 Pro (`258a:022b`, firmware `7002`, Linux), the first
+`SET_REPORT` after the keyboard has been idle fails with `ETIMEDOUT` after the kernel's ~5 s
+timeout, and the identical write sent right after succeeds. The Linux side retries once on
+`ETIMEDOUT`. Not seen on the S98 (US, firmware `0001`) on macOS.
 
 ## Packet layout
 
@@ -156,7 +161,16 @@ step (4 B):   b0 = up << 7 | type << 4 | delay >> 16
 
 `[volume, cpu%, mem%, year_lo, year_hi, month, day, hour, minute, second, weekday (0 = Sunday), 0, 0, 0]`
 
-The Windows app sends this once a second, with `SysParamMask = 5` for the S98.
+The Windows app sends this once a second. `SysParamMask` is **not on the wire**: it's an option in
+the app's per-device `KB.ini` that says which payload fields the app fills in (bit 0 time, bit 1
+CPU/memory, bit 2 volume). The S98 profile has `SysParamMask=5` (time and volume), along with
+`SendSysParam=1000`, `SendOnlyDataChanged=1` and `SendTimeOnOpenKB=1`.
+
+**Volume may be ignored.** On an S98 Pro (firmware `7002`) the time is applied but the volume
+byte has no visible effect, whatever its value (0–5, 10, 25, 50, 75, 100 were tried). The screen's
+volume bar there follows only the knob, in four steps. Turning the knob sends input report 3
+(`0xE9` up, `0xEA` down, then `0` on release), key codes rather than a level. Whether any write
+can set the bar is unknown.
 
 ### Screen
 
@@ -167,6 +181,10 @@ The Windows app sends this once a second, with `SysParamMask = 5` for the S98.
 2. for each frame, for each chunk: `0c 00 <frame> <chunk> <sum(data) & ff> <len_lo> <len_hi> <data>`;
    wait for the ack: status 1 = next, otherwise resend
 3. `0d … | 00 <frames> 00 <delay>` (finish, mode 0). Abort = mode 2.
+
+**"loading 00%" after an upload is normal.** On an S98 Pro (firmware `7002`), the screen shows
+a loading overlay stuck at 00% during and after a complete, fully acked upload. The new image then
+appears by itself a little later, without replugging. The overlay doesn't mean the upload failed.
 
 **Timing.** The keyboard needs about **180 ms to draw a frame** (`DrawFrameTime=180` in the
 Windows app's S98 file) and waits `delay` ms on top, so a frame is shown for `180 + delay` ms.
